@@ -1,6 +1,6 @@
 # Habit Tracking Application
 
-A Python Habit Tracking Application, Modular Created for the course DLBDSOOFPP01, Object-Oriented and Functional Programming with Python at IU International University of Applied Sciences. 
+A Python Habit Tracking Application, Modular Created for the course , Object-Oriented and Functional Programming with Python at IU International University of Applied Sciences. 
 This Application (back-end) provides functionalities for users to define habits, record completions, measure progress, calculate streaks, and save habit data between two sessions via JSON storage. The project exhibits object-oriented programming, functional programming concepts, modular software design, automated testing, and analytics implementation.
 
 
@@ -8,11 +8,10 @@ This Application (back-end) provides functionalities for users to define habits,
 
 **Name**: Rusingiza Nshuti Braille
 
-**Matriculation Number**: 4243333
 
 **University**: IU International University of Applied Sciences
 
-**Course**: DLBDSOOFPP01 – Object-Oriented and Functional Programming with Python
+**Course**: Object-Oriented and Functional Programming with Python
 
 ## Project Description
 
@@ -143,7 +142,7 @@ This data is used for testing streak calculations, analytics functions, and demo
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/BrailleNshuti/Habit-Tracking-App-Back-end-.git
+   git clone https://github.com/BrailleNshuti/habit-tracking-backend.git
    cd Habit-Tracking-App-Back-end
 
 2. **Create a virtual environment**
@@ -213,7 +212,7 @@ The biggest challenge was implementing correct streak calculations for both dail
 
 ## Conclusion
 
-The Habit Tracking Application successfully fulfils all portfolio requirements for the course **DLBDSOOFPP01 – Object-Oriented and Functional Programming with Python**.
+The Habit Tracking Application successfully fulfils all portfolio requirements for the course **Object-Oriented and Functional Programming with Python**.
 
 It demonstrates strong understanding of:
 - Object-Oriented Programming
@@ -222,4 +221,4 @@ It demonstrates strong understanding of:
 - Persistent JSON storage
 - Automated unit testing
 
-**GitHub Repository:** [https://github.com/BrailleNshuti/Habit-Tracking-App-Back-end-](https://github.com/BrailleNshuti/Habit-Tracking-App-Back-end-)
+**GitHub Repository:** [https://github.com/BrailleNshuti/habit-tracking-backend](https://github.com/BrailleNshuti/habit-tracking-backend)
