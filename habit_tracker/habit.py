@@ -41,7 +41,8 @@ def _is_consecutive_iso_week(prev: Tuple[int, int], curr: Tuple[int, int]) -> bo
         return True
 
     # Year rollover: previous year ends on week 52 or 53, next year starts at week 1
-    if curr_year == prev_year + 1 and curr_week == 1 and prev_week in (52, 53):
+    last_week = date(prev_year, 12, 28).isocalendar()[1]
+    if curr_year == prev_year + 1 and curr_week == 1 and prev_week == last_week:
         return True
 
     return False
