@@ -49,6 +49,21 @@ The application supports both daily and weekly habits and correctly calculates s
 -	Tests for habit management and analytics
 -	Tests for daily and weekly streak calculations
 
+### Verify a calendar boundary
+
+From a clean checkout, install pytest and run:
+
+```sh
+python -m pip install pytest
+python -m pytest -q tests/test_habit.py -k iso_week_53
+```
+
+These synthetic tests exercise a real edge case. 2020 had ISO week 53: a completion
+in week 52 followed by one in week 1 of 2021 is not a two-week streak unless week
+53 was also completed. Multiple completions in the same week count once. This
+tests weekly calendar arithmetic, not timezone conversion; the CLI uses local
+timestamps without timezone offsets.
+
 ## Technologies Used
 
 Python 3:	Main programming language

@@ -34,3 +34,18 @@ def test_weekly_streak_consecutive_weeks():
     h.add_completion(base + timedelta(days=14))
     h.add_completion(base + timedelta(days=21))
     assert h.longest_streak() == 4
+
+
+def test_weekly_streak_counts_iso_week_53_and_deduplicates_days():
+    h = Habit("Practice", "weekly")
+    for day in (datetime(2020, 12, 27), datetime(2020, 12, 28), datetime(2021, 1, 3), datetime(2021, 1, 4)):
+        h.add_completion(day)
+    assert h.completed_periods() == [(2020, 52), (2020, 53), (2021, 1)]
+    assert h.longest_streak() == 3
+
+
+def test_weekly_streak_breaks_when_iso_week_53_is_missing():
+    h = Habit("Practice", "weekly")
+    h.add_completion(datetime(2020, 12, 27))
+    h.add_completion(datetime(2021, 1, 4))
+    assert h.longest_streak() == 1
