@@ -19,3 +19,6 @@ class HabitNotFoundError(HabitError):
 
 class InvalidPeriodicityError(HabitError):
     """Raised when periodicity is not supported (daily/weekly)."""
+
+class StorageError(HabitError):
+    """Raised when habit data cannot be read or safely saved."""

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from typing import List, Optional
 
-from .exceptions import DuplicateHabitError, HabitNotFoundError
+from .exceptions import DuplicateHabitError, HabitError, HabitNotFoundError, StorageError
 from .fixtures import generate_fixtures
 from .habit import Habit, Periodicity
 from .storage import JSONStorage
@@ -17,7 +18,7 @@ class HabitTracker:
     - create and delete habits
     - record habit completions
     - load and save habits using JSONStorage
-    - auto-generate predefined habits + 4 weeks of data if storage is empty
+    - auto-generate predefined habits + 4 weeks of data if the storage file is missing
     """
 
     def __init__(self, storage: JSONStorage) -> None:
@@ -31,25 +32,24 @@ class HabitTracker:
             raise DuplicateHabitError(f"Habit '{name_clean}' already exists.")
 
         habit = Habit(name=name_clean, periodicity=periodicity)
+        self._persist([*self.habits, habit])
         self.habits.append(habit)
-        self.save()
         return habit
 
     def delete_habit(self, name: str) -> None:
         name_clean = name.strip()
-        before = len(self.habits)
-
-        self.habits = [h for h in self.habits if h.name != name_clean]
-
-        if len(self.habits) == before:
+        remaining = [h for h in self.habits if h.name != name_clean]
+        if len(remaining) == len(self.habits):
             raise HabitNotFoundError(f"Habit '{name_clean}' not found.")
-
-        self.save()
+        self._persist(remaining)
+        self.habits = remaining
 
     def complete_habit(self, name: str, when: Optional[datetime] = None) -> None:
         habit = self.get_habit(name)
-        habit.add_completion(when)
-        self.save()
+        updated = replace(habit, completions=list(habit.completions))
+        updated.add_completion(when)
+        self._persist([updated if h is habit else h for h in self.habits])
+        habit.completions = updated.completions
 
     def get_habit(self, name: str) -> Habit:
         name_clean = name.strip()
@@ -60,18 +60,25 @@ class HabitTracker:
 
     def save(self) -> None:
         """Persist habits to JSON storage."""
-        self.storage.save([h.to_dict() for h in self.habits])
+        self._persist(self.habits)
+
+    def _persist(self, habits: List[Habit]) -> None:
+        self.storage.save([h.to_dict() for h in habits])
 
     def load(self) -> None:
         """
         Load habits from JSON storage.
-        If storage is empty or missing, generate fixtures (5 habits + 4 weeks data).
+        Only a missing file generates fixtures; an empty list stays empty.
         """
-        data: list[dict] = self.storage.load()
-
-        if not data:
-            self.habits = generate_fixtures()
-            self.save()
-            return
-
-        self.habits = [Habit.from_dict(d) for d in data]
+        data = self.storage.load()
+        if data is None:
+            habits = generate_fixtures()
+            self._persist(habits)
+        else:
+            try:
+                habits = [Habit.from_dict(d) for d in data]
+                if len({h.name for h in habits}) != len(habits):
+                    raise ValueError("Duplicate habit names")
+            except (KeyError, TypeError, ValueError, HabitError) as error:
+                raise StorageError("Invalid habit record. File unchanged.") from error
+        self.habits = habits

@@ -22,3 +22,6 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Runtime habit data, backups and atomic-save temporary files are local only.
+/data/

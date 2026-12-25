@@ -2,7 +2,7 @@
 fixtures.py
 
 Creates predefined habits and example tracking data (4 weeks).
-Used to auto-initialize the application when storage is empty.
+Used to auto-initialize the application when the storage file is missing.
 """
 
 from datetime import datetime, timedelta
@@ -18,14 +18,14 @@ def generate_fixtures(now: datetime | None = None) -> List[Habit]:
         List of Habit objects with completion history.
     """
     now = now or datetime.now()
-    start = (now - timedelta(days=27)).replace(hour=12, minute=0, second=0, microsecond=0)
+    start = (now - timedelta(days=27)).replace(microsecond=0)
 
     habits = [
-        Habit("Exercise", "daily"),
-        Habit("Drink Water", "daily"),
-        Habit("Read 10 Pages", "daily"),
-        Habit("Call Family", "weekly"),
-        Habit("Clean Room", "weekly"),
+        Habit("Exercise", "daily", created_at=start),
+        Habit("Drink Water", "daily", created_at=start),
+        Habit("Read 10 Pages", "daily", created_at=start),
+        Habit("Call Family", "weekly", created_at=start),
+        Habit("Clean Room", "weekly", created_at=start),
     ]
 
     # 4 weeks (28 days) of daily completions

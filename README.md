@@ -38,11 +38,11 @@ The application supports both daily and weekly habits and correctly calculates s
 -	View all currently tracked habits
 -	Filter habits by periodicity
 -	Calculate the longest streak overall
--	Calculate the longest streak for a specific habit
+-	Calculate the longest streak for every habit, shown by name
 
 ### Data Persistence
 -	Habit data is stored in JSON format
--	Data persists between application sessions 
+-	Data persists between application sessions, including an intentionally empty list.
 
 ### Testing
 -	Automated unit tests using pytest
@@ -54,19 +54,20 @@ The application supports both daily and weekly habits and correctly calculates s
 From a clean checkout, install pytest and run:
 
 ```sh
-python -m pip install pytest
+python -m pip install -r requirements.txt
 python -m pytest -q tests/test_habit.py -k iso_week_53
 ```
 
 These synthetic tests exercise a real edge case. 2020 had ISO week 53: a completion
 in week 52 followed by one in week 1 of 2021 is not a two-week streak unless week
 53 was also completed. Multiple completions in the same week count once. This
-tests weekly calendar arithmetic, not timezone conversion; the CLI uses local
-timestamps without timezone offsets.
+tests weekly calendar arithmetic, not timezone conversion. The CLI and stored
+records use local timestamps without timezone offsets; timezone-aware API inputs
+are rejected before changing a habit.
 
 ## Technologies Used
 
-Python 3:	Main programming language
+Python 3.10+:	Main programming language
 pytest:	Automated unit testing
 JSON:	Persistent data storage
 Git & GitHub:	Version control and project hosting
@@ -90,35 +91,15 @@ The application is divided into logically separated modules to improve readabili
 ## Project Structure
 
 ```text
-
-Habit-Tracking-App-Back-end/
-├── data/
-│   └── habits.json
-├── habit_tracker/
-│   ├── __init__.py
-│   ├── analytics.py
-│   ├── cli.py
-│   ├── exceptions.py
-│   ├── fixtures.py
-│   ├── habit.py
-│   ├── storage.py
-│   └── tracker.py
-├── tests/
-│   ├── test_analytics.py
-│   ├── test_habit.py
-│   └── test_tracker.py
-├── screenshots/
-│   ├── cli_menu.png
-│   ├── analytics_results.png
-│   ├── unit_tests.png
-│   └── streak_examples.png
-├── .gitignore
-├── main.py
-├── README.md
-├── requirements.txt
-└── pytest.ini
-
-``` 
+habit-tracking-backend/
+  habit_tracker/    # domain, storage, tracker, CLI and analytics
+  tests/           # synthetic test data in temporary directories
+  main.py          # CLI entry point
+  requirements.txt
+  pytest.ini
+  .github/workflows/tests.yml
+  data/            # created locally on first run; ignored by Git
+```
 
 ## Analytics Module
 
@@ -146,10 +127,11 @@ This ensures that weekly habits are not incorrectly evaluated as daily habits.
 
 ---
 
-## Predefined Habit Data
+## Synthetic example data and privacy
 
-The project includes **4+ weeks** of predefined fixture data in `fixtures.py` and `data/habits.json`.  
-This data is used for testing streak calculations, analytics functions, and demonstrating the application.
+On the first run, `fixtures.py` creates five fictional example habits with four weeks of history if `data/habits.json` does not exist. An existing empty JSON array remains empty after restart. Tests use synthetic records in temporary directories; no saved personal habit file or screenshots are needed for a clone.
+
+The `data/` directory is ignored by Git. Keep your local habits, backups and temporary save files private; do not force-add them or publish screenshots of real records. Ignore rules only protect untracked files and are not a privacy scanner.
 
 ---
 
@@ -158,7 +140,7 @@ This data is used for testing streak calculations, analytics functions, and demo
 1. **Clone the repository**
    ```bash
    git clone https://github.com/BrailleNshuti/habit-tracking-backend.git
-   cd Habit-Tracking-App-Back-end
+   cd habit-tracking-backend
 
 2. **Create a virtual environment**
    ```bash
@@ -182,40 +164,38 @@ This data is used for testing streak calculations, analytics functions, and demo
 python main.py
 ```
 
+The application is a single-user, single-process local CLI. It writes completed
+JSON data to a temporary file in the same directory, then replaces the old file
+only after a successful write. If a save reports a failure, the previous saved
+file and tracker state remain unchanged. A malformed, ambiguous (duplicate JSON keys), or unreadable file produces
+an error without resetting it: keep a backup and inspect or restore the original
+file before restarting. This does not claim simultaneous-writer support or
+power-loss durability.
+
 
 
 ## How to Run Unit Tests
 
 ```bash
-pytest
+python -m pytest -q
 ```
 
-Expected result: **9 Tests passed**
+The suite covers habit analytics, ISO-year boundaries, deletion of all habits,
+invalid storage, and injected failures during serialization, temporary-file
+creation/write/flush, and replacement. Tests exercise the CLI with temporary data.
 
 
 
-## Screenshots
+## Verify the CLI
 
-**Main CLI Menu**  
-![Main CLI Menu](screenshots/cli_menu.png)
-
-**Analytics Results**  
-![Analytics Results](screenshots/analytics_results.png)
-
-**Unit Tests Passing**  
-![Unit Tests Passing](screenshots/unit_tests.png)
-
-**Streak Calculation Example**  
-![Streak Calculation Example](screenshots/streak_examples.png)
-
-
+Run `python main.py` from a clean checkout to explore the generated fictional fixtures. Choose 4 to list habits, 7 to show streaks and 8 to exit. You can delete every example habit and restart to verify that an empty tracker stays empty.
 
 ## Code Quality & Documentation
 
 - Follows Python naming conventions (PascalCase for classes, snake_case for functions/variables)
 - Includes docstrings and inline comments
 - Uses `.gitignore` to keep the repository clean
-- Formatted with Black and linted with Ruff
+- Automated tests are runnable locally and configured in GitHub Actions
 
 
 
@@ -227,7 +207,7 @@ The biggest challenge was implementing correct streak calculations for both dail
 
 ## Conclusion
 
-The Habit Tracking Application successfully fulfils all portfolio requirements for the course **Object-Oriented and Functional Programming with Python**.
+The Habit Tracking Application is coursework for **Object-Oriented and Functional Programming with Python**, demonstrating a small local application rather than a production service.
 
 It demonstrates strong understanding of:
 - Object-Oriented Programming

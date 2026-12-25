@@ -71,12 +71,22 @@ class Habit:
 
     def __post_init__(self) -> None:
         """Validate and normalize values after dataclass initialization."""
+        if not isinstance(self.name, str):
+            raise ValueError("Habit name must be text.")
         self.name = self.name.strip()
         if not self.name:
             raise ValueError("Habit name must not be empty.")
 
         if self.periodicity not in ("daily", "weekly"):
             raise InvalidPeriodicityError("Periodicity must be 'daily' or 'weekly'.")
+        self._validate_timestamp(self.created_at)
+        for completion in self.completions:
+            self._validate_timestamp(completion)
+
+    @staticmethod
+    def _validate_timestamp(when: datetime) -> None:
+        if not isinstance(when, datetime) or when.tzinfo is not None:
+            raise ValueError("Use a local datetime without a timezone offset.")
 
     def add_completion(self, when: Optional[datetime] = None) -> None:
         """
@@ -85,7 +95,8 @@ class Habit:
         Args:
             when: Optional completion datetime. If None, current time is used.
         """
-        when = when or datetime.now()
+        when = datetime.now() if when is None else when
+        self._validate_timestamp(when)
         self.completions.append(when)
         self.completions.sort()
 
@@ -157,8 +168,14 @@ class Habit:
         """
         Deserialize a Habit from a dictionary loaded from JSON.
         """
-        habit = Habit(name=data["name"], periodicity=data["periodicity"])
-        habit.created_at = datetime.fromisoformat(data["created_at"])
-        habit.completions = [datetime.fromisoformat(c) for c in data.get("completions", [])]
+        completions = data.get("completions", [])
+        if not isinstance(completions, list):
+            raise ValueError("Completions must be a list.")
+        habit = Habit(
+            name=data["name"],
+            periodicity=data["periodicity"],
+            created_at=datetime.fromisoformat(data["created_at"]),
+            completions=[datetime.fromisoformat(c) for c in completions],
+        )
         habit.completions.sort()
         return habit

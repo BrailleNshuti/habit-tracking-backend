@@ -12,12 +12,15 @@ Run:
     python main.py
 """
 
+import sys
+
 from habit_tracker.storage import JSONStorage
 from habit_tracker.tracker import HabitTracker
 from habit_tracker.cli import HabitCLI
+from habit_tracker.exceptions import StorageError
 
 
-def main() -> None:
+def main() -> int:
     """
     Start the Habit Tracker application.
 
@@ -25,10 +28,15 @@ def main() -> None:
     and launches the interactive CLI menu.
     """
     storage = JSONStorage("data/habits.json")
-    tracker = HabitTracker(storage)
+    try:
+        tracker = HabitTracker(storage)
+    except StorageError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
     cli = HabitCLI(tracker)
     cli.run()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
