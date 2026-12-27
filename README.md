@@ -107,10 +107,10 @@ The analytics module was implemented using **functional programming** concepts (
 
 | Function                    | Description                                      |
 |-----------------------------|--------------------------------------------------|
-| `list_habits()`             | Returns all tracked habits                       |
+| `list_habits()`             | Returns the names of all tracked habits                       |
 | `filter_by_periodicity()`   | Filters habits by periodicity (daily/weekly)     |
 | `longest_streak_all()`      | Returns the longest streak overall               |
-| `longest_streak_per_habit()`| Returns the longest streak for a specific habit  |
+| `longest_streak_per_habit()`| Returns a mapping of each habit name to its longest streak  |
 
 The analytics functions are completely separated from the user interface and storage logic to improve modularity and testability.
 
@@ -164,7 +164,8 @@ The `data/` directory is ignored by Git. Keep your local habits, backups and tem
 python main.py
 ```
 
-The application is a single-user, single-process local CLI. It writes completed
+The application is a single-user, single-process local CLI. End-of-input or
+Ctrl-C at input prompts exits the menu without saving a partially entered command. It writes completed
 JSON data to a temporary file in the same directory, then replaces the old file
 only after a successful write. If a save reports a failure, the previous saved
 file and tracker state remain unchanged. A malformed, ambiguous (duplicate JSON keys), or unreadable file produces

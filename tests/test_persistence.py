@@ -277,3 +277,64 @@ def test_save_rejects_mutated_invalid_state(saved_tracker, mutation):
         tracker.save()
     assert path.read_bytes() == before
     assert HabitTracker(JSONStorage(str(path))).get_habit("Synthetic habit").longest_streak() == 1
+
+
+@pytest.mark.parametrize("commands", ["", "1\n", "1\nUnfinished\n"])
+def test_cli_eof_exits_cleanly_with_no_partial_command(tmp_path, commands):
+    data = tmp_path / "data"
+    data.mkdir()
+    path = data / "habits.json"
+    path.write_bytes(b"[]")
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "main.py")],
+                            cwd=tmp_path, input=commands, capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0
+    assert "Goodbye!" in result.stdout and "Traceback" not in result.stderr
+    assert path.read_bytes() == b"[]"
+
+
+@pytest.mark.parametrize("commands", [[], ["1"], ["1", "Unfinished"]])
+def test_cli_keyboardinterrupt_is_clean(saved_tracker, monkeypatch, capsys, commands):
+    from habit_tracker.cli import HabitCLI
+    tracker, _, path = saved_tracker
+    before = path.read_bytes()
+    responses = iter(commands)
+    def interrupted_input(prompt):
+        try:
+            return next(responses)
+        except StopIteration:
+            raise KeyboardInterrupt
+    monkeypatch.setattr("builtins.input", interrupted_input)
+    HabitCLI(tracker).run()
+    assert "Goodbye!" in capsys.readouterr().out
+    assert path.read_bytes() == before
+
+
+def test_cli_bad_name_friendly(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    path = data / "habits.json"
+    path.write_bytes(b"[]")
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "main.py")],
+                            cwd=tmp_path, input="1\n \ndaily\n8\n", capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0
+    assert "Error: Habit name must not be empty." in result.stdout
+    assert "Unexpected error" not in result.stdout
+    assert path.read_bytes() == b"[]"
+
+
+def test_deep_malformed_json_is_rejected_without_overwrite(tmp_path):
+    path = tmp_path / "habits.json"
+    contents = b"[" * 5000 + b"]" * 5000
+    path.write_bytes(contents)
+    with pytest.raises(StorageError):
+        HabitTracker(JSONStorage(str(path)))
+    assert path.read_bytes() == contents
+
+
+@pytest.mark.parametrize("name", [None, 5, " "])
+def test_invalid_add_name_leaves_saved_state_unchanged(saved_tracker, name):
+    tracker, _, path = saved_tracker
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        tracker.add_habit(name, "daily")
+    assert path.read_bytes() == before

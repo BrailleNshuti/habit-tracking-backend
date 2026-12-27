@@ -54,10 +54,9 @@ class HabitCLI:
         and dispatches to the correct handler.
         """
         while True:
-            self._print_menu()
-            choice = input("Enter choice: ").strip()
-
             try:
+                self._print_menu()
+                choice = input("Enter choice: ").strip()
                 if choice == "1":
                     self._handle_add_habit()
                 elif choice == "2":
@@ -78,7 +77,10 @@ class HabitCLI:
                 else:
                     print("Invalid choice. Please select a number from 1 to 8.")
 
-            except (HabitError, InvalidPeriodicityError) as e:
+            except (EOFError, KeyboardInterrupt):
+                print("\nGoodbye!")
+                break
+            except (HabitError, InvalidPeriodicityError, ValueError) as e:
                 # Expected business-rule errors (e.g. habit not found, duplicate habit)
                 print(f"Error: {e}")
             except Exception as e:

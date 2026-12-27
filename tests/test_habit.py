@@ -49,3 +49,10 @@ def test_weekly_streak_breaks_when_iso_week_53_is_missing():
     h.add_completion(datetime(2020, 12, 27))
     h.add_completion(datetime(2021, 1, 4))
     assert h.longest_streak() == 1
+
+
+def test_weekly_streak_breaks_when_weeks_in_same_year_have_gap():
+    h = Habit("Synthetic", "weekly")
+    h.add_completion(datetime(2026, 1, 5))
+    h.add_completion(datetime(2026, 1, 26))
+    assert h.longest_streak() == 1
