@@ -84,7 +84,7 @@ class Habit:
         self.periodicity = periodicity
 
 ### Composition
-The HabitTracker class uses storage and analytics modules together.
+HabitTracker composes the storage layer; the CLI calls the separate analytics functions.
 ### Modular Design
 The application is divided into logically separated modules to improve readability and maintainability.
 
@@ -107,10 +107,10 @@ The analytics module was implemented using **functional programming** concepts (
 
 | Function                    | Description                                      |
 |-----------------------------|--------------------------------------------------|
-| `list_habits()`             | Returns all tracked habits                       |
+| `list_habits()`             | Returns the names of all tracked habits                       |
 | `filter_by_periodicity()`   | Filters habits by periodicity (daily/weekly)     |
 | `longest_streak_all()`      | Returns the longest streak overall               |
-| `longest_streak_per_habit()`| Returns the longest streak for a specific habit  |
+| `longest_streak_per_habit()`| Returns a mapping of each habit name to its longest streak  |
 
 The analytics functions are completely separated from the user interface and storage logic to improve modularity and testability.
 
@@ -164,13 +164,25 @@ The `data/` directory is ignored by Git. Keep your local habits, backups and tem
 python main.py
 ```
 
-The application is a single-user, single-process local CLI. It writes completed
+The application is a single-user, single-process local CLI. End-of-input or
+Ctrl-C at input prompts exits the menu without saving a partially entered command. It writes completed
 JSON data to a temporary file in the same directory, then replaces the old file
 only after a successful write. If a save reports a failure, the previous saved
 file and tracker state remain unchanged. A malformed, ambiguous (duplicate JSON keys), or unreadable file produces
-an error without resetting it: keep a backup and inspect or restore the original
+an error without resetting it. Each record must have exactly the four saved fields
+(`name`, `periodicity`, `created_at`, `completions`); missing or extra fields are
+rejected rather than silently discarded. Use `HabitTracker` methods to edit habits;
+its returned objects are live Python objects and direct mutation bypasses the
+tracker transaction. Save rejects inconsistent or duplicate records before replacing
+the file. Keep a backup and inspect or restore the original
 file before restarting. This does not claim simultaneous-writer support or
 power-loss durability.
+
+The relative storage path is resolved from the working directory. Replacing a symlink path replaces
+the link, not its target; use an ordinary file in a directory you control.
+Names are trimmed and case-sensitive. The demo accepts naive local dates,
+including manually supplied earlier or later dates; it does not enforce a
+business date policy.
 
 
 
@@ -204,6 +216,13 @@ Run `python main.py` from a clean checkout to explore the generated fictional fi
 The biggest challenge was implementing correct streak calculations for both daily and weekly habits. After Phase 2 feedback, the project was significantly improved in modularity, testing quality, and documentation.
 
 
+
+## Repository provenance
+
+Original educational coursework by the named project author. Privacy and
+correctness maintenance of this source-only release was AI-assisted; subsequent
+maintenance commits are not claims of unaided student implementation. Original
+attribution remains intact.
 
 ## Conclusion
 

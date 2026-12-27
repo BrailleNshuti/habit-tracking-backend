@@ -168,7 +168,9 @@ class Habit:
         """
         Deserialize a Habit from a dictionary loaded from JSON.
         """
-        completions = data.get("completions", [])
+        if set(data) != {"name", "periodicity", "created_at", "completions"}:
+            raise ValueError("Invalid habit schema: expected exactly the four saved fields.")
+        completions = data["completions"]
         if not isinstance(completions, list):
             raise ValueError("Completions must be a list.")
         habit = Habit(
