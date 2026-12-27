@@ -240,3 +240,40 @@ def test_reload_duplicate_json_members_preserves_memory(saved_tracker):
         tracker.load()
     assert [h.to_dict() for h in tracker.habits] == [before]
     assert path.read_bytes() == contents
+
+
+@pytest.mark.parametrize("change", ["missing_completions", "extra_field"])
+def test_unsupported_schema_rejected_without_overwrite(saved_tracker, change):
+    tracker, habit, path = saved_tracker
+    before = habit.to_dict()
+    record = dict(before)
+    if change == "missing_completions":
+        del record["completions"]
+    else:
+        record["future_field"] = "fictional"
+    contents = json.dumps([record]).encode("utf-8")
+    path.write_bytes(contents)
+    with pytest.raises(StorageError, match="Invalid habit record"):
+        HabitTracker(JSONStorage(str(path)))
+    with pytest.raises(StorageError, match="Invalid habit record"):
+        tracker.load()
+    assert habit.to_dict() == before
+    assert path.read_bytes() == contents
+
+
+@pytest.mark.parametrize("mutation", ["duplicate", "periodicity", "timestamp", "blank_name"])
+def test_save_rejects_mutated_invalid_state(saved_tracker, mutation):
+    tracker, habit, path = saved_tracker
+    before = path.read_bytes()
+    if mutation == "duplicate":
+        tracker.habits.append(habit)
+    elif mutation == "periodicity":
+        habit.periodicity = "hourly"
+    elif mutation == "timestamp":
+        habit.completions.append(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    else:
+        habit.name = " "
+    with pytest.raises(StorageError, match="Invalid habit state"):
+        tracker.save()
+    assert path.read_bytes() == before
+    assert HabitTracker(JSONStorage(str(path))).get_habit("Synthetic habit").longest_streak() == 1
