@@ -84,7 +84,7 @@ class Habit:
         self.periodicity = periodicity
 
 ### Composition
-The HabitTracker class uses storage and analytics modules together.
+HabitTracker composes the storage layer; the CLI calls the separate analytics functions.
 ### Modular Design
 The application is divided into logically separated modules to improve readability and maintainability.
 
@@ -178,6 +178,12 @@ the file. Keep a backup and inspect or restore the original
 file before restarting. This does not claim simultaneous-writer support or
 power-loss durability.
 
+The relative storage path is resolved from the working directory. Replacing a symlink path replaces
+the link, not its target; use an ordinary file in a directory you control.
+Names are trimmed and case-sensitive. The demo accepts naive local dates,
+including manually supplied earlier or later dates; it does not enforce a
+business date policy.
+
 
 
 ## How to Run Unit Tests
@@ -210,6 +216,13 @@ Run `python main.py` from a clean checkout to explore the generated fictional fi
 The biggest challenge was implementing correct streak calculations for both daily and weekly habits. After Phase 2 feedback, the project was significantly improved in modularity, testing quality, and documentation.
 
 
+
+## Repository provenance
+
+Original educational coursework by the named project author. Privacy and
+correctness maintenance of this source-only release was AI-assisted; subsequent
+maintenance commits are not claims of unaided student implementation. Original
+attribution remains intact.
 
 ## Conclusion
 
