@@ -63,7 +63,16 @@ class HabitTracker:
         self._persist(self.habits)
 
     def _persist(self, habits: List[Habit]) -> None:
-        self.storage.save([h.to_dict() for h in habits])
+        try:
+            records = [h.to_dict() for h in habits]
+            validated = [Habit.from_dict(record) for record in records]
+            if len({habit.name for habit in validated}) != len(validated):
+                raise ValueError("Duplicate habit names")
+            if [habit.to_dict() for habit in validated] != records:
+                raise ValueError("Invalid habit state after normalization")
+        except (AttributeError, KeyError, TypeError, ValueError, HabitError) as error:
+            raise StorageError("Invalid habit state. No changes were saved.") from error
+        self.storage.save(records)
 
     def load(self) -> None:
         """

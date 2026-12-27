@@ -168,7 +168,12 @@ The application is a single-user, single-process local CLI. It writes completed
 JSON data to a temporary file in the same directory, then replaces the old file
 only after a successful write. If a save reports a failure, the previous saved
 file and tracker state remain unchanged. A malformed, ambiguous (duplicate JSON keys), or unreadable file produces
-an error without resetting it: keep a backup and inspect or restore the original
+an error without resetting it. Each record must have exactly the four saved fields
+(`name`, `periodicity`, `created_at`, `completions`); missing or extra fields are
+rejected rather than silently discarded. Use `HabitTracker` methods to edit habits;
+its returned objects are live Python objects and direct mutation bypasses the
+tracker transaction. Save rejects inconsistent or duplicate records before replacing
+the file. Keep a backup and inspect or restore the original
 file before restarting. This does not claim simultaneous-writer support or
 power-loss durability.
 
