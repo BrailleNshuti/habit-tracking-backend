@@ -27,6 +27,8 @@ class HabitTracker:
         self.load()
 
     def add_habit(self, name: str, periodicity: Periodicity) -> Habit:
+        if not isinstance(name, str):
+            raise ValueError("Habit name must be text.")
         name_clean = name.strip()
         if any(h.name == name_clean for h in self.habits):
             raise DuplicateHabitError(f"Habit '{name_clean}' already exists.")

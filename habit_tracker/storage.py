@@ -54,7 +54,7 @@ class JSONStorage:
                 data = json.load(f, object_pairs_hook=_unique_json_members)
         except FileNotFoundError:
             return None
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, RecursionError) as error:
             raise StorageError("Could not read the habit file. It was not changed.") from error
         if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
             raise StorageError("Invalid habit data: expected a list of habit objects. File unchanged.")
